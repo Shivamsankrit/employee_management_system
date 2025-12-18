@@ -1,0 +1,81 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlserver"
+  url      = env("DATABASE_URL")
+}
+
+model Department {
+  id        Int        @id @default(autoincrement())
+  name      String     @unique
+  employees Employee[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+model Role {
+  id        Int        @id @default(autoincrement())
+  name      String     @unique // e.g., 'HR_ADMIN', 'SYSTEM_ADMIN', 'EMPLOYEE'
+  employees Employee[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+model Employee {
+  id           Int          @id @default(autoincrement())
+  employeeId   String       @unique // Custom generated ID (e.g., EMP-001)
+  firstName    String
+  lastName     String
+  email        String       @unique
+  password     String
+  phoneNumber  String?
+  dateOfBirth  DateTime
+  departmentId Int
+  department   Department   @relation(fields: [departmentId], references: [id])
+  roleId       Int
+  role         Role         @relation(fields: [roleId], references: [id])
+  jobDetails   JobDetails?
+  bankDetails  BankDetails?
+  isActive     Boolean      @default(true)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  AuditLog     AuditLog[]
+}
+
+model JobDetails {
+  id          Int      @id @default(autoincrement())
+  employeeId  Int      @unique
+  employee    Employee @relation(fields: [employeeId], references: [id])
+  designation String
+  dateOfJoining DateTime
+  salary      Decimal?
+  location    String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model BankDetails {
+  id            Int      @id @default(autoincrement())
+  employeeId    Int      @unique
+  employee      Employee @relation(fields: [employeeId], references: [id])
+  bankName      String
+  accountNumber String
+  ifscCode      String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model AuditLog {
+  id         Int      @id @default(autoincrement())
+  action     String
+  entity     String // e.g., "Employee", "Department"
+  entityId   String // The ID of the modified entity
+  performedBy Int? // Employee ID of who performed the action
+  performer  Employee? @relation(fields: [performedBy], references: [id])
+  details    String? // JSON string or description of change
+  timestamp  DateTime @default(now())
+}
+
+
